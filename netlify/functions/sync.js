@@ -8,6 +8,15 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+function createBlobStore(name) {
+  const siteID = process.env.NETLIFY_SITE_ID || process.env.SITE_ID;
+  const token = process.env.NETLIFY_BLOBS_TOKEN || process.env.NETLIFY_API_TOKEN;
+  if (siteID && token) {
+    return getStore({ name, siteID, token });
+  }
+  return getStore(name);
+}
+
 exports.handler = async (event) => {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -42,7 +51,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const store = getStore("drone-quiz-progress");
+    const store = createBlobStore("drone-quiz-progress");
     const blobKey = `user_${crypto.createHash("sha256").update(user).digest("hex").slice(0, 16)}`;
 
     if (body.action === "load") {
